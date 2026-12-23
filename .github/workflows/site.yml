@@ -1,0 +1,61 @@
+name: Сайт
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 * * * *'   # раз в час проверяем новые записи в Telegram
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # Telegram недоступен или поменял разметку: сайт всё равно выйдет со старыми новостями
+      - name: Новости из Telegram
+        continue-on-error: true
+        run: node scripts/news.mjs
+
+      - name: Сохранить новые записи
+        id: save
+        run: |
+          git add site
+          if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Новости из Telegram"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Собрать сайт для публикации
+        if: github.event_name != 'schedule' || steps.save.outputs.changed == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - name: Опубликовать
+        id: deploy
+        if: github.event_name != 'schedule' || steps.save.outputs.changed == 'true'
+        uses: actions/deploy-pages@v5
+
+      - name: Сообщить Яндексу об обновлении
+        if: steps.deploy.outcome == 'success'
+        continue-on-error: true
+        run: node scripts/indexnow.mjs
