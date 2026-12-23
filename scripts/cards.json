@@ -1,0 +1,12 @@
+{
+ "index": {
+  "count": 3,
+  "imgClass": "s76",
+  "html": "<article class=\"nc s75\" data-id=\"{{id}}\">{{img}}<div class=\"s77\"><div class=\"s78\"><time datetime=\"{{iso}}\">{{date}}</time></div><h3 class=\"s43\">{{title}}</h3><p class=\"s79\">{{text}}</p><a href=\"https://t.me/neron_project/{{id}}\" target=\"_blank\" rel=\"noopener\" class=\"lk s80\">Открыть запись в Telegram</a></div></article>"
+ },
+ "diary": {
+  "count": 20,
+  "imgClass": "s168",
+  "html": "<article class=\"s167\" data-id=\"{{id}}\">{{img}}<div class=\"s169\"><div class=\"s170\"><time datetime=\"{{iso}}\">{{date}}</time></div><h2 class=\"s171\">{{title}}</h2><p class=\"s21\">{{text}}</p><a href=\"https://t.me/neron_project/{{id}}\" target=\"_blank\" rel=\"noopener\" class=\"lk s172\">Открыть запись в Telegram</a></div></article>"
+ }
+}
